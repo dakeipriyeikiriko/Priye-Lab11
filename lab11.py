@@ -11,24 +11,50 @@ import socket
 
 
 async def gather_doubled(numbers):
+    async def double(n):
+        return n * 2
+
+    tasks = [double(n) for n in numbers]
+
+    results = await asyncio.gather(*tasks)
+
+    return results
+ 
     # Outline (write your plan here first):
     #   ...
     # TODO (Part 1, async): run one async task per number that returns n * 2, all
     #   CONCURRENTLY with asyncio.gather, and return the results as a list in the same
     #   order as `numbers`.
-    pass
-
+    
+    
 
 async def fastest(jobs):
+    async def run_job(label, delay):
+        await asyncio.sleep(delay)
+        return label
+    
+    tasks = []
+    
+    for job in jobs:
+        tasks.append(run_job(job[0], job[1]))
+    
+    for task in asyncio.as_completed(tasks):
+        return await task
     # Outline:
     #   ...
     # TODO (Part 2, async): `jobs` is a list of (label, delay) pairs. Start them all
     #   concurrently - each one just does `await asyncio.sleep(delay)` - and return the
     #   label of the FIRST job to finish. (Hint: asyncio.as_completed.)
-    pass
-
+    
+    
 
 def echo_once(host, port, message):
+    client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    client.connect((host, port))
+    client.sendall(message.encode())
+    data = client.recv(1024)
+    client.close()
+    return data.decode()
     # Outline:
     #   ...
     # TODO (Part 3, sockets): open a TCP socket and connect to (host, port). Send
